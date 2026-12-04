@@ -4,6 +4,13 @@ import { resolve } from "node:path";
 /** Celo mainnet. */
 export const CELO_CHAIN_ID = 42220;
 export const CELO_NETWORK = "eip155:42220" as const;
+// loadEnv() must run BEFORE CELO_RPC_URL is read: this const is evaluated
+// once at module import, so without the call here a CELO_RPC_URL override
+// in .env would never take effect (importers only call loadEnv() after
+// config.js has already been evaluated). loadEnv is a hoisted function
+// declaration and is idempotent, so the explicit calls in entry points
+// remain harmless. Shell-set variables still win (loadEnv never overrides).
+loadEnv();
 export const CELO_RPC_URL = process.env.CELO_RPC_URL ?? "https://forno.celo.org";
 
 /** ERC-8004 Identity Registry on Celo mainnet (docs.celo.org, verified 2026-12-05). */
