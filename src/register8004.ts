@@ -27,8 +27,8 @@ import { loadAccount } from "./wallet.js";
  * tmp + rename) the moment the transaction is sent, before waiting for the
  * receipt. A rerun resumes from the recorded hash instead of registering a
  * second agent. The run stops if the attribution tag is not verifiable
- * onchain, and the 0.05 CELO cost bound is enforced as a real fee cap on the
- * transaction, not just an estimate.
+ * onchain, and the MAX_COST_CELO bound below is enforced as a real fee cap
+ * on the transaction, not just an estimate.
  */
 
 const REGISTRY_ABI = [
@@ -67,7 +67,14 @@ interface State {
 }
 
 const STATE_PATH = resolve(process.cwd(), "data/agent8004.json");
-const MAX_COST_CELO = 0.05;
+// Hard per-transaction fee cap, enforced via maxFeePerGas in sendTagged.
+// Sized from live chain conditions (2026-12-05): gasPrice ~200 Gwei and
+// register() estimates ~768k gas, i.e. ~0.184 CELO per tx — the previous
+// 0.05 cap derived a maxFeePerGas (~54 Gwei) below the going gasPrice and
+// would have stopped every send. 0.5 CELO (~$0.03) leaves ~2.5x headroom
+// over the current estimate while still bounding a runaway fee: it is a
+// ceiling on one registration tx, not a budget.
+const MAX_COST_CELO = 0.5;
 
 function saveState(state: State): void {
   const tmp = `${STATE_PATH}.tmp`;
