@@ -79,6 +79,11 @@ function loadSession(): Session {
   return deserializeSession(JSON.parse(readFileSync(SESSION_PATH, "utf8")), sessionSigner);
 }
 
+/** JSON.stringify that survives BigInt fields (SDK quotes carry them). */
+function stringifySafe(value: unknown): string {
+  return JSON.stringify(value, (_key, v: unknown) => (typeof v === "bigint" ? v.toString() : v), 2);
+}
+
 const cmd = process.argv[2] ?? "address";
 
 if (cmd === "address") {
@@ -88,14 +93,14 @@ if (cmd === "address") {
   console.log("the Keystore registration fee twice, plus relay fees), and with USD₮ before `demo`.");
 } else if (cmd === "quote") {
   const quote = await client.quoteGrantSession(grantArgs());
-  console.log(JSON.stringify(quote, null, 2));
+  console.log(stringifySafe(quote));
 } else if (cmd === "grant") {
   const result = await client.grantSession(grantArgs());
   console.log(`grant status: ${result.status}`);
   if (result.transactionHash) console.log(`grant tx: ${result.transactionHash}`);
   console.log(`celoscan: https://celoscan.io/tx/${result.transactionHash}`);
   if (result.status !== "granted") {
-    console.error(`grant did not complete: ${JSON.stringify(result.legs ?? result)}`);
+    console.error(`grant did not complete: ${stringifySafe(result.legs ?? result)}`);
     process.exit(1);
   }
   mkdirSync(resolve(process.cwd(), "data"), { recursive: true });
