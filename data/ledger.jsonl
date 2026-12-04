@@ -1,0 +1,1 @@
+{"ts":"2026-12-04T17:43:10.538Z","kind":"payment","network":"eip155:42220","asset":"0x48065fbBE25f71C9282ddf5e1cD6D6A887483D5e","amountAtomic":"10000","payTo":"0x20faAca5F980E29639A0FCC6dcA6988E18ed333B","endpoint":"https://gateway.usebuy.ai/chainstack/celo","txHash":"0x5609ef290cc6d3e755cfff706643e18b841be332104ad9d62030c2eddcf1c2bc"}
