@@ -6,7 +6,7 @@ import test from "node:test";
 import { checkPayment, demoPolicy, Ledger, type PaymentRequest } from "../src/guard.js";
 
 const USDT = "0x48065fbBE25f71C9282ddf5e1cD6D6A887483D5e";
-const URL_OK = "https://gateway.usebuy.ai/v1/social/x/posts/search";
+const URL_OK = "https://gateway.usebuy.ai/chainstack/celo";
 
 function tempLedger(): { ledger: Ledger; cleanup: () => void } {
   const dir = mkdtempSync(join(tmpdir(), "payguard-test-"));
@@ -17,7 +17,7 @@ function req(overrides: Partial<PaymentRequest> = {}): PaymentRequest {
   return {
     network: "eip155:42220",
     asset: USDT,
-    amountAtomic: 4_000n, // $0.004 — the X search price point
+    amountAtomic: 4_000n, // $0.004 — a small in-policy amount (live search costs $0.005)
     payTo: "0x0000000000000000000000000000000000000001",
     endpoint: URL_OK,
     ...overrides,
