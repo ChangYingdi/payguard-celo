@@ -25,7 +25,24 @@ export const USDT_DECIMALS = 6;
 
 /** Buy (usebuy.ai) gateway — the marketplace the demo job buys from. */
 export const BUY_GATEWAY = "https://gateway.usebuy.ai";
-export const X_SEARCH_PATH = "/v1/social/x/posts/search";
+/**
+ * Demo job endpoint: live Celo chain data (Chainstack RPC) on the Buy gateway.
+ *
+ * Endpoint history (all checked live on 2026-12-05 against the gateway's
+ * /v1/catalog, /.well-known/x402 and live 402 quotes):
+ *  1. The original target, /v1/social/x/posts/search, is marked
+ *     "available": false in the catalog (its provider retired it) and
+ *     answers 404 not_found.
+ *  2. The curated Reddit search, /v1/social/reddit/posts/search ($0.005),
+ *     quotes fine but its upstream (tikhub) was exhausted at run time:
+ *     paid attempts answer 503 upstream_exhausted before settlement.
+ *  3. The Apify-backed Reddit tool (same gateway) turned out to share the
+ *     same exhausted reseller account ("monid-account") — also 503.
+ *  4. This Chainstack partner route is billed separately from the reseller
+ *     account: a flat $0.01 per JSON-RPC batch (live 402 quote), and what
+ *     it sells — current Celo chain state — is the snapshot the job wants.
+ */
+export const JOB_PATH = "/chainstack/celo";
 
 /** Minimal .env loader (KEY=VALUE lines), no dependency. */
 export function loadEnv(): void {

@@ -29,24 +29,38 @@ function sameEntry(a: Requirement, b: Requirement): boolean {
   );
 }
 
-/** First (unpaid) request: returns the 402 requirements, or null when no payment is asked. */
-async function probe(url: string, init: RequestInit): Promise<{ res: Response; req: Requirement | null }> {
+/** First (unpaid) request: returns the 402 offer list, or null when no payment is asked. */
+async function probe(url: string, init: RequestInit): Promise<{ res: Response; accepts: Requirement[] | null }> {
   const res = await fetch(url, init);
-  if (res.status !== 402) return { res, req: null };
+  if (res.status !== 402) return { res, accepts: null };
   const header = res.headers.get("payment-required");
   if (!header) throw new Error("402 response without a payment-required header");
   const parsed = JSON.parse(Buffer.from(header, "base64").toString("utf8")) as {
     accepts?: Requirement[];
   };
   const accepts = parsed.accepts ?? [];
-  const req = accepts.find((a) => a.network === CELO_NETWORK) ?? accepts[0];
-  if (!req) throw new Error("402 response carried no payment requirements");
+  if (accepts.length === 0) throw new Error("402 response carried no payment requirements");
   // Redirect defence: the requirements must come from the host we asked.
   const finalHost = new URL(res.url || url).host;
   if (finalHost !== new URL(url).host) {
     throw new GuardRefusal(`probe was redirected to ${finalHost}; refusing to price a payment for another host`);
   }
-  return { res, req };
+  return { res, accepts };
+}
+
+/**
+ * Pick the offer the policy check will judge. Gateways list one offer per
+ * token (USDC first, then USD₮, …), so the pick must prefer an offer the
+ * policy can actually allow — on our network, in an allowlisted asset.
+ * When no offer qualifies, fall back to the first offer on our network so
+ * the guard still records a refusal for what was actually offered.
+ */
+function pickRequirement(accepts: Requirement[], policy: Policy): Requirement {
+  const onNetwork = accepts.filter((a) => a.network === CELO_NETWORK);
+  const allowed = onNetwork.find((a) =>
+    policy.allowedAssets.some((asset) => asset.toLowerCase() === a.asset.toLowerCase()),
+  );
+  return allowed ?? onNetwork[0] ?? accepts[0];
 }
 
 // guardedPay calls are serialised in-process: the daily cap is only a hard
@@ -94,8 +108,9 @@ async function guardedPayInner(args: {
 }): Promise<{ res: Response; txHash?: string; amountAtomic?: bigint }> {
   const { account, policy, ledger, url } = args;
   const init = args.init ?? {};
-  const { res: probeRes, req } = await probe(url, init);
-  if (!req) return { res: probeRes };
+  const { res: probeRes, accepts } = await probe(url, init);
+  if (!accepts) return { res: probeRes };
+  const req = pickRequirement(accepts, policy);
 
   const payment: PaymentRequest = {
     network: req.network,
