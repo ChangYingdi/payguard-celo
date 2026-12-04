@@ -1,0 +1,33 @@
+{
+  "name": "payguard-celo",
+  "version": "0.1.0",
+  "description": "Payguard: a pre-payment policy guard for AI agents on Celo. Per-payment and daily caps, payee/asset allowlists, pre-signing policy checks, and an append-only spend ledger, wrapped around x402 payments.",
+  "directories": {
+    "test": "test"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test test/*.test.ts",
+    "balances": "tsx src/balances.ts",
+    "register": "tsx src/register8004.ts",
+    "job": "tsx src/agent.ts",
+    "altana": "tsx src/altana.ts"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@altananetwork/sdk": "^1.2.0",
+    "@celo/attribution-tags": "^0.7.0",
+    "@x402/evm": "^2.33.0",
+    "@x402/fetch": "^2.33.0",
+    "viem": "^2.58.10"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  },
+  "private": true,
+  "type": "module"
+}

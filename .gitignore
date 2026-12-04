@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+keystore*
+wallet.json
+wallet*.json
+mnemonic*
+*mnemonic*
+data/*.tmp
+.DS_Store
