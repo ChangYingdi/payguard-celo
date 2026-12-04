@@ -20,8 +20,10 @@ every payment pass a policy check *before anything is signed*:
 
 A real task for a named user: **Yingdi Chang**, an independent builder in
 Jining, China, tracks the Celo ecosystem and wants a snapshot of what people
-are posting about Celo on X today. Payguard buys that snapshot from
-[Buy](https://usebuy.ai) (X post search, ≈ $0.004 in USD₮) under a policy of
+are posting about Celo today. Payguard buys that snapshot from
+[Buy](https://usebuy.ai) (live Celo chain data from Chainstack,
+$0.01 in USD₮ per call; the gateway's social-search endpoints were
+retired or upstream-exhausted at run time) under a policy of
 **$0.05 per payment / $0.20 per day, USD₮ on Celo mainnet, Buy gateway only** —
 then writes the brief to `data/brief-<date>.md`.
 
